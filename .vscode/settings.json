@@ -1,0 +1,5 @@
+{
+  // One Cargo project per year (each year's bins are named day01, day02, ...).
+  // Add new Rust years here.
+  "rust-analyzer.linkedProjects": ["2026/Cargo.toml"]
+}

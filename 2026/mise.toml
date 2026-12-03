@@ -1,0 +1,40 @@
+# Rust version + components are pinned in rust-toolchain.toml; mise reads it from there.
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]
+
+[env]
+# Put AOC_SESSION=<adventofcode.com session cookie> in .env (gitignored)
+_.file = { path = ".env", redact = true }
+
+[tasks.new]
+description = "Scaffold a day from the template and fetch its input: mise run new 3"
+usage = 'arg "<day>"'
+run = '''
+d=$(printf "%02d" "$usage_day")
+f="src/bin/day$d.rs"
+if [ -e "$f" ]; then echo "$f already exists"; else sed "s/__DAY__/$usage_day/" templates/day.rs > "$f" && echo "created $f"; fi
+mise run fetch "$usage_day"
+'''
+
+[tasks.fetch]
+description = "Download a day's puzzle input (needs AOC_SESSION): mise run fetch 3"
+usage = 'arg "<day>"'
+run = '''
+out=$(printf "inputs/day%02d.txt" "$usage_day")
+if [ -s "$out" ]; then echo "$out already exists"; exit 0; fi
+if [ -z "$AOC_SESSION" ]; then echo "AOC_SESSION not set; skipping input download"; exit 0; fi
+curl -fsS -A "aoc-runner (personal use)" --cookie "session=$AOC_SESSION" \
+  "https://adventofcode.com/2026/day/$usage_day/input" -o "$out" && echo "saved $out"
+'''
+
+[tasks.run]
+description = "Run a day in release mode: mise run run 3"
+usage = 'arg "<day>"'
+run = 'cargo run --release --bin $(printf "day%02d" "$usage_day")'
+
+[tasks.test]
+description = "Test one day, or everything if no day given: mise run test [3]"
+usage = 'arg "[day]"'
+run = '''
+if [ -n "$usage_day" ]; then cargo test --bin $(printf "day%02d" "$usage_day"); else cargo test; fi
+'''

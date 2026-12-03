@@ -1,0 +1,6 @@
+/target
+# AoC asks that puzzle inputs not be shared publicly
+/inputs/*
+!/inputs/.gitkeep
+mise.local.toml
+.env
